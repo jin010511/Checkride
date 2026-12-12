@@ -22,7 +22,7 @@ what you still cannot explain. No account, no API key, works offline.
 ## Links
 
 - **Code repository:** https://github.com/jin010511/Checkride (MIT)
-- **Try it:** https://raw.githack.com/jin010511/Checkride/⟨COMMIT⟩/docs/index.html — the host shows an
+- **Try it:** https://raw.githack.com/jin010511/Checkride/66f312b/docs/index.html — the host shows an
   "external content" notice first; press **Open the page**. (Single file, `docs/index.html`, if you
   prefer to run it locally.)
 - **Demo video:** ⟨YOUTUBE URL⟩
