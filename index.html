@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en" data-font="sans" data-contrast="normal" data-size="md">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Checkride — get checked, not reread</title>
+<meta name="description" content="Checkride turns your own notes into an oral board: one question per note, graded on the key ideas a complete answer needs. Runs offline in your browser; no account, no API key, nothing leaves the device." />
+<link rel="icon" href="favicon.svg" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <span class="name">CHECKRIDE</span>
+    <span class="tag">get checked, not reread</span>
+  </div>
+  <nav class="nav" aria-label="Views">
+    <button class="navbtn on" data-view="brief" aria-current="page">Brief</button>
+    <button class="navbtn" data-view="board">Board</button>
+    <button class="navbtn" data-view="log">Log</button>
+    <button class="navbtn" data-view="method">Method</button>
+  </nav>
+  <div class="a11y" role="group" aria-label="Reading settings">
+    <button class="chip" id="t-font" aria-pressed="false" title="Use a dyslexia-friendly typeface and wider spacing">Aa readable</button>
+    <button class="chip" id="t-contrast" aria-pressed="false" title="Raise contrast for low vision">Contrast</button>
+    <button class="chip" id="t-size" aria-pressed="false" title="Larger text everywhere">Text +</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ---------------------------------------------------------------- BRIEF -->
+  <section class="view" id="view-brief">
+    <div class="hero">
+      <p class="eyebrow">An oral exam for your own notes</p>
+      <h1>You do not know it until you can say it.</h1>
+      <p class="lede">
+        Paste a page of notes. Checkride writes one question per note, asks it the way a flight
+        instructor would, and grades the answer on the ideas a complete answer needs — then keeps
+        an open list of what you still cannot explain.
+      </p>
+      <ul class="facts">
+        <li><strong>No account.</strong> Nothing is uploaded.</li>
+        <li><strong>No key.</strong> Works offline after the page loads.</li>
+        <li><strong>No magic.</strong> The grader is arithmetic you can read on the Method page.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panelhead">
+        <h2>Your notes</h2>
+        <div class="samples">
+          <span class="muted">Try a sample:</span>
+          <button class="ghost" data-sample="drone">Drone ground school</button>
+          <button class="ghost" data-sample="memory">Memory &amp; learning</button>
+        </div>
+      </div>
+      <label class="sr" for="notes">Paste your notes, one idea per sentence or line</label>
+      <textarea id="notes" rows="10" spellcheck="false"
+        placeholder="One idea per sentence. Example:&#10;&#10;Induced drag increases as airspeed decreases, because the wing must hold up the same weight with a larger angle of attack."></textarea>
+      <div class="panelrow">
+        <p class="hint" id="briefHint">One sentence becomes one question.</p>
+        <button class="primary" id="start" disabled>Start the board</button>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <article class="card">
+        <h3>It asks, you answer</h3>
+        <p>Definitions, mechanisms, conditions and values each get the question form an examiner
+          uses. The prompt never contains the answer.</p>
+      </article>
+      <article class="card">
+        <h3>It grades with evidence</h3>
+        <p>You see the score, the terms you hit, the terms you missed, and the note it came from.
+          No black box, no "great job!".</p>
+      </article>
+      <article class="card">
+        <h3>It remembers the gaps</h3>
+        <p>Weak concepts stay open with a review date until you clear them, so a topic is not
+          "done" just because you read it once.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------------- BOARD -->
+  <section class="view" id="view-board" hidden>
+    <div class="boardwrap">
+      <div class="run panel">
+        <div class="runhead">
+          <span class="pill" id="qcount">Question 1 of 1</span>
+          <span class="kind" id="qkind">DEFINE</span>
+          <span class="muted" id="qconcept"></span>
+        </div>
+        <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="qbar"></div></div>
+
+        <p class="prompt" id="qprompt">Define it.</p>
+        <p class="cue" id="qcue"></p>
+
+        <label class="sr" for="answer">Your answer</label>
+        <textarea id="answer" rows="5" placeholder="Answer it out loud, then type what you would have said."></textarea>
+        <div class="panelrow">
+          <div class="keys">
+            <button class="primary" id="submit">Grade my answer</button>
+            <button class="ghost" id="reveal">I don't know</button>
+          </div>
+          <span class="muted small">Ctrl / ⌘ + Enter</span>
+        </div>
+
+        <div class="verdict" id="verdict" hidden aria-live="polite">
+          <div class="vhead">
+            <span class="vband" id="vband">Cleared</span>
+            <span class="vscore"><strong id="vscore">100</strong><span class="muted">/100</span></span>
+          </div>
+          <ul class="vnotes" id="vnotes"></ul>
+          <div class="vtags">
+            <div><span class="taglabel">Hit</span><div class="termrow" id="vmatched"></div></div>
+            <div><span class="taglabel">Missed</span><div class="termrow" id="vmissed"></div></div>
+          </div>
+          <div class="vref">
+            <span class="taglabel">The note</span>
+            <p id="vreference"></p>
+          </div>
+          <div class="keys">
+            <button class="primary" id="next">Next question</button>
+            <button class="ghost" id="again">Answer again</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side panel" aria-label="Readiness">
+        <h2>Readiness</h2>
+        <div class="gauge">
+          <svg viewBox="0 0 120 120" role="img" aria-labelledby="gaugeLabel">
+            <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+            <circle class="gauge-fg" id="gaugeArc" cx="60" cy="60" r="50"></circle>
+          </svg>
+          <div class="gauge-num"><strong id="gaugeNum">0</strong><span class="muted">%</span></div>
+        </div>
+        <p class="band" id="gaugeBand">Not cleared</p>
+        <p class="muted small" id="gaugeDetail">No questions answered yet.</p>
+        <h3>Open discrepancies</h3>
+        <ul class="mel" id="melList"><li class="muted small">Nothing open yet.</li></ul>
+        <p class="fine">Open means never answered or answered below 45. Close them before you move to
+          the next subject — that is the whole point of a minimum-equipment list.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------------------ LOG -->
+  <section class="view" id="view-log" hidden>
+    <div class="panel">
+      <div class="panelhead">
+        <h2>Review log</h2>
+        <div class="keys">
+          <button class="ghost" id="export">Export JSON</button>
+          <label class="ghost filelabel">Import<input type="file" id="import" accept="application/json" /></label>
+          <button class="ghost danger" id="reset">Reset</button>
+        </div>
+      </div>
+      <p class="muted" id="logDeck">No deck loaded yet.</p>
+      <div class="tablewrap">
+        <table class="table" id="conceptTable">
+          <thead>
+            <tr><th scope="col">Concept</th><th scope="col">Last score</th><th scope="col">Reviews</th><th scope="col">Next due</th><th scope="col">State</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Recent answers</h2>
+      <ol class="history" id="history"><li class="muted small">Nothing yet.</li></ol>
+    </div>
+  </section>
+
+  <!-- --------------------------------------------------------------- METHOD -->
+  <section class="view" id="view-method" hidden>
+    <div class="prose">
+      <h1>Method</h1>
+      <p>Checkride is deliberately small and deliberately explainable. Every number on the board
+        comes from the four rules below. There is no language model in the loop and no network call.</p>
+
+      <h2>1. One note, one question</h2>
+      <p>Your text is split into sentences. Bullets, numbers and blank lines start a new note; a full
+        stop between digits does not. Each sentence is typed by the words it uses:</p>
+      <table class="table">
+        <thead><tr><th scope="col">Type</th><th scope="col">Signal</th><th scope="col">Question</th></tr></thead>
+        <tbody>
+          <tr><td>Define</td><td>"is", "means", "refers to" in the first clause</td><td>Define it. What is it, and what does it do?</td></tr>
+          <tr><td>Explain</td><td>"because", "so", "due to", "leads to"</td><td>Why does this happen?</td></tr>
+          <tr><td>Apply</td><td>"when", "if", "once"</td><td>What happens, and what does it lead to?</td></tr>
+          <tr><td>Measure</td><td>a number and none of the above</td><td>Give the value.</td></tr>
+          <tr><td>Recall</td><td>anything else</td><td>Fill the gap, then explain it.</td></tr>
+        </tbody>
+      </table>
+      <p>The prompt shows the subject, the effect or the condition — never the answer. A fill-in
+        question blanks the two strongest terms. The original sentence is kept as the reference and
+        is shown only after you answer.</p>
+
+      <h2>2. What a complete answer needs</h2>
+      <p>From the answer half of the sentence (the part after "is", "because", "when" or a number),
+        Checkride takes the content words: stop words removed, endings folded (<em>increases</em> to
+        <em>increas</em>, <em>세션에서</em> to <em>세션</em>), duplicates removed. Longer terms weigh
+        slightly more than short ones. At most six terms are expected, and they are the ones listed
+        under <em>Missed</em> when you answer.</p>
+
+      <h2>3. Scoring</h2>
+      <p>Coverage is the weighted share of those terms your answer contains. The score curves partial
+        credit with an exponent of 0.8, so naming three of five ideas is a pass attempt and naming one
+        is not:</p>
+      <p class="formula">score = 100 × coverage<sup>0.8</sup> + shape adjustments</p>
+      <ul>
+        <li><strong>Cleared</strong> at 70 and above, <strong>Marginal</strong> 45–69,
+          <strong>Not cleared</strong> below 45.</li>
+        <li>A why-question answered with a mechanism ("because", "leads to") gains 8; answered
+          without one loses 8. Restating the fact is not a reason.</li>
+        <li>A value question gains 10 for the value in the note (±5%), loses 10 for a different value.</li>
+        <li>An answer three times longer than the note loses 6 — trimming is part of knowing it.</li>
+        <li>"I don't know" caps the score at 15 and keeps the concept open.</li>
+      </ul>
+      <p>This is string matching, not comprehension. A correct answer in different words can score
+        low, which is why the missed terms and the source sentence are always shown: the grader is a
+        checklist, and you are allowed to disagree with it.</p>
+
+      <h2>4. Scheduling</h2>
+      <p>A concept cleared once comes back tomorrow, then in three days, then by its ease factor
+        (2.3, capped at about four months). A marginal answer shortens the gap; a failed one returns
+        tomorrow and lowers the ease. Readiness is the mean mastery over every concept in the deck,
+        with a gentle decay for time, so untouched notes pull the number down exactly like failed
+        ones. Concepts under 45 stay on the open list.</p>
+
+      <h2>What it does not do</h2>
+      <ul>
+        <li>It does not understand your subject, so it cannot mark a fact wrong if your note is wrong.</li>
+        <li>It does not use speech recognition. Answering out loud and typing what you said keeps the
+          page free of microphone permissions and works on any device.</li>
+        <li>It does not sync. Your deck and log live in this browser's local storage; export them as
+          JSON if you want to move them.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>Checkride · built for Ryze Hacks 2026 · MIT licence</span>
+  <span class="muted">No account, no upload, no key.</span>
+</footer>
+
+<script src="src/text.js"></script>
+<script src="src/deck.js"></script>
+<script src="src/grade.js"></script>
+<script src="src/schedule.js"></script>
+<script src="data/sample-decks.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
