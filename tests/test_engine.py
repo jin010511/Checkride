@@ -223,6 +223,14 @@ def test_idk_is_capped_and_keeps_the_concept_open(cr):
     assert result["score"] <= 15
 
 
+def test_a_capitalised_because_counts_as_a_mechanism(cr):
+    item = deck_of(cr, 0)["items"][1]
+    result = grade(cr, item, "Because the wing needs a larger angle of attack to hold the same weight.")
+    assert result["verdict"] == "cleared"
+    assert result["score"] >= 95, result
+    assert not any("never said why" in note for note in result["notes"])
+
+
 def test_a_mechanism_earns_more_than_a_restated_fact(cr):
     item = deck_of(cr, 0)["items"][1]
     with_reason = grade(cr, item, "because the wing must hold the same weight with a larger angle of attack")

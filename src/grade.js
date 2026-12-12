@@ -80,11 +80,11 @@
     // naming one is not. The exponent is stated on the Method page.
     var score = 100 * Math.pow(coverage, 0.8);
 
-    if (item.kind === 'explain' && CAUSAL_WORDS.test(raw)) {
+    if (item.kind === 'explain' && CAUSAL_WORDS.test(raw.toLowerCase())) {
       score += 8;
       notes.push('You gave a mechanism ("because / leads to"), which is what a why-question asks for.');
     }
-    if (item.kind === 'explain' && !CAUSAL_WORDS.test(raw)) {
+    if (item.kind === 'explain' && !CAUSAL_WORDS.test(raw.toLowerCase())) {
       score -= 8;
       notes.push('You restated the fact but never said why, so the mechanism is missing.');
     }
