@@ -110,6 +110,7 @@
     deck = D.buildDeck(text, { title: state.title });
     state.session = { order: deck.items.map(function (i) { return i.id; }), index: 0 };
     graded = null;
+    $('answer').value = '';
     save();
     setView('board');
   }
